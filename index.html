@@ -1596,34 +1596,41 @@
     // 7. SHORTCUT DEEP LINK LAUNCHER KE APLIKASI E-WALLET
     // =========================================================================
     function launchEwallet(provider) {
-      const schemes = {
+      const apps = {
         DANA: {
-          uri: 'dana://',
-          webFallback: 'https://dana.id',
-          label: 'DANA'
+          label: 'DANA',
+          iosUri: 'dana://',
+          androidIntent:
+            'intent://qr#Intent;scheme=dana;package=id.dana;S.browser_fallback_url=https%3A%2F%2Flink.dana.id;end'
         },
         GoPay: {
-          uri: 'gojek://',
-          webFallback: 'https://gopay.co.id/app/...',
-          label: 'GoPay / Gojek'
+          label: 'GoPay / Gojek',
+          iosUri: 'gojek://',
+          androidIntent:
+            'intent://gopay#Intent;scheme=gojek;package=com.gojek.app;S.browser_fallback_url=https%3A%2F%2Fgopay.co.id;end'
         },
         OVO: {
-          uri: 'ovo://',
-          webFallback: 'https://www.ovo.id',
-          label: 'OVO'
+          label: 'OVO',
+          iosUri: 'ovo://',
+          androidIntent:
+            'intent://home#Intent;scheme=ovo;package=ovo.id;S.browser_fallback_url=https%3A%2F%2Fwww.ovo.id;end'
         },
         ShopeePay: {
-          uri: 'shopeeid://',
-          webFallback: 'https://shopeepay.co.id',
-          label: 'ShopeePay'
+          label: 'ShopeePay',
+          iosUri: 'shopeeid://',
+          androidIntent:
+            'intent://home#Intent;scheme=shopeeid;package=com.shopee.id;S.browser_fallback_url=https%3A%2F%2Fshopeepay.co.id;end'
         }
       };
 
-      const target = schemes[provider];
+      const target = apps[provider];
       if (!target) return;
 
-      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-      if (!isMobile) {
+      const ua = navigator.userAgent || '';
+      const isAndroid = /Android/i.test(ua);
+      const isIOS = /iPhone|iPad|iPod/i.test(ua);
+
+      if (!isAndroid && !isIOS) {
         showToast(
           `Anda membuka dari Desktop. Buka aplikasi ${target.label} di smartphone Anda untuk scan/bayar QRIS.`,
           'info'
@@ -1632,10 +1639,18 @@
       }
 
       showToast(`Membuka aplikasi ${target.label}...`, 'info');
+      const targetUrl = isAndroid ? target.androidIntent : target.iosUri;
       const startTime = Date.now();
-      window.location.href = target.uri;
 
-      // Fallback cerdas apabila aplikasi tidak terpasang di HP setelah 1.8 detik
+      // Memicu klik elemen <a> agar lebih stabil melewati proteksi navigasi Chrome Android
+      const link = document.createElement('a');
+      link.href = targetUrl;
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      // Fallback notifikasi apabila aplikasi tidak terpasang atau gagal terbuka
       setTimeout(() => {
         const elapsed = Date.now() - startTime;
         if (!document.hidden && elapsed < 2600) {
