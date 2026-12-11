@@ -1595,31 +1595,30 @@
     // =========================================================================
     // 7. SHORTCUT DEEP LINK LAUNCHER KE APLIKASI E-WALLET
     // =========================================================================
+    // =========================================================================
+    // 7. SHORTCUT DEEP LINK LAUNCHER KE APLIKASI E-WALLET
+    // =========================================================================
     function launchEwallet(provider) {
       const apps = {
         DANA: {
           label: 'DANA',
           iosUri: 'dana://',
-          androidIntent:
-            'intent://qr#Intent;scheme=dana;package=id.dana;S.browser_fallback_url=https%3A%2F%2Flink.dana.id;end'
+          androidIntent: 'intent://#Intent;scheme=dana;package=id.dana;end'
         },
         GoPay: {
           label: 'GoPay / Gojek',
           iosUri: 'gojek://',
-          androidIntent:
-            'intent://gopay#Intent;scheme=gojek;package=com.gojek.app;S.browser_fallback_url=https%3A%2F%2Fgopay.co.id;end'
+          androidIntent: 'intent://#Intent;scheme=gojek;package=com.gojek.app;end'
         },
         OVO: {
           label: 'OVO',
           iosUri: 'ovo://',
-          androidIntent:
-            'intent://home#Intent;scheme=ovo;package=ovo.id;S.browser_fallback_url=https%3A%2F%2Fwww.ovo.id;end'
+          androidIntent: 'intent://#Intent;scheme=ovo;package=ovo.id;end'
         },
         ShopeePay: {
           label: 'ShopeePay',
           iosUri: 'shopeeid://',
-          androidIntent:
-            'intent://home#Intent;scheme=shopeeid;package=com.shopee.id;S.browser_fallback_url=https%3A%2F%2Fshopeepay.co.id;end'
+          androidIntent: 'intent://#Intent;scheme=shopeeid;package=com.shopee.id;end'
         }
       };
 
@@ -1642,21 +1641,14 @@
       const targetUrl = isAndroid ? target.androidIntent : target.iosUri;
       const startTime = Date.now();
 
-      // Memicu klik elemen <a> agar lebih stabil melewati proteksi navigasi Chrome Android
-      const link = document.createElement('a');
-      link.href = targetUrl;
-      link.style.display = 'none';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      window.location.href = targetUrl;
 
-      // Fallback notifikasi apabila aplikasi tidak terpasang atau gagal terbuka
       setTimeout(() => {
         const elapsed = Date.now() - startTime;
         if (!document.hidden && elapsed < 2600) {
           showToast(
-            `Aplikasi ${target.label} tidak terdeteksi terpasang di perangkat ini.`,
-            'error'
+            `Browser membatasi akses langsung ke ${target.label}. Silakan buka aplikasi ${target.label} dari layar utama HP Anda.`,
+            'info'
           );
         }
       }, 1800);
